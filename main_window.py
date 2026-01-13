@@ -1,15 +1,12 @@
 # main_window.py
 from PyQt5.QtWidgets import QMainWindow
 from ui_mainwindow import Ui_MainWindow
-
+from PyQt5.QtCore import QTimer
 from engine import ImageEngine
 
 
-IMAGES_DIR = r"C:\Crimson\hsv\HSV\data"  # later you can replace with QFileDialog folder selection
-
-
 class MainWindow(QMainWindow, Ui_MainWindow):
-    def __init__(self):
+    def __init__(self, images_dir: str):
         super().__init__()
         self.setupUi(self)  # builds widgets designed in Qt Designer
 
@@ -19,7 +16,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.view_right.viewChanged.connect(lambda t, c: self._sync_view(self.view_left, t, c))
 
         # Engine
-        self.engine = ImageEngine(IMAGES_DIR)
+        self.engine = ImageEngine(images_dir)
 
         # Wire buttons
         self.btn_prev.clicked.connect(self.prev_image)
@@ -38,14 +35,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # Initial render
         self.refresh_views()
+        QTimer.singleShot(0, self.refresh_views)
 
     def refresh_views(self):
+
         overlay = self.engine.get_overlay_bgr()
         mask_canvas = self.engine.get_mask_preview_bgr()
 
-        self.view_left.set_image(overlay)
+        self.view_left.set_image(overlay ,reset_view = True)
         if mask_canvas is not None:
-            self.view_right.set_image(mask_canvas)
+            self.view_right.set_image(mask_canvas, reset_view = True)
         else:
             self.view_right.set_image(self.engine.get_original_bgr())
 

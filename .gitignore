@@ -7,8 +7,8 @@ __pycache__/
 .hsv/
 
 # Data & outputs
-data/
-*.pkl
+# data/
+# *.pkl
 
 # OS
 .DS_Store
